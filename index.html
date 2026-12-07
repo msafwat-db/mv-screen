@@ -306,7 +306,7 @@ async function loadSheet(){
     const col=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
     const cS=col("from","start","begin"), cF=col("fajr"), cA=col("asr"), cI=col("isha");
     const periods=(cS<0||cF<0||cA<0||cI<0)?[]:rowsA.slice(1).map(r=>({from:pDate(r[cS]),fajr:pTime(r[cF]),asr:pTime(r[cA]),isha:pTime(r[cI])}))
-      .filter(p=>p.from&&p.fajr&&p.asr&&p.isha);
+      .filter(p=>p.from&&p.asr&&p.isha);   // Fajr may be left empty for Ramadan rows (it is calculated then)
     const hijri=csvRows(await b.text()).slice(1).map(r=>({start:pDate(r[0]),month:pMonth(r[1]),year:+(r[2]||"").trim()}))
       .filter(h=>h.start&&h.month&&h.year>1400&&h.year<1600);
     let ramadan=null;
