@@ -143,6 +143,8 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
    SETTINGS — edit this block only
    ===================================================================== */
 const CONFIG = {
+  // Google Sheet the screen reads every 15 minutes (tabs "Iqama" and "Hijri"). The lists below are the fallback.
+  sheetId: "1vfyWDHsyJKJSc0XwZSo6hGnSq7DhMocIi91ZkL9POUo",
   timeZone: "America/Toronto",
   lat: 43.8590, lng: -79.5090,        // 9954 Keele St, Maple (Vaughan), ON
   maghribOffsetMin: 5,                 // Maghrib iqama = sunset + this
@@ -221,6 +223,40 @@ function hijriText(now,t){
   return new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric"})
     .format(now).replace(/\s*هـ?$/,"").replace("،","")+" هـ";
 }
+/* ---- Google Sheet loader: keeps the built-in lists if the sheet can't be read ---- */
+const MONTHS={muharram:1,safar:2,rabialawwal:3,rabiulawwal:3,rabialakhir:4,rabialthani:4,rabiuthani:4,rabialakhar:4,jumadaalula:5,jumadaalawwal:5,jumadaalakhirah:6,jumadaalthaniyah:6,jumadaalthani:6,jumadaalakhira:6,rajab:7,shaban:8,ramadan:9,ramadhan:9,shawwal:10,dhulqadah:11,dhulqidah:11,dhulqadah:11,dhulhijjah:12};
+function csvRows(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}return rows}
+function pDate(v){v=(v||"").trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`;return null}
+function pTime(v){const m=(v||"").trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])\.?m?\.?$|^(\d{1,2}):(\d{2})(?::\d{2})?$/i);if(!m)return null;
+  let h,mi;if(m[1]){h=+m[1]%12+(/p/i.test(m[3])?12:0);mi=+m[2]}else{h=+m[4];mi=+m[5]}if(h>23||mi>59)return null;
+  return `${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}`}
+function pMonth(v){v=(v||"").trim();if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=12)return +v;return MONTHS[v.toLowerCase().replace(/[^a-z]/g,"")]||null}
+function applySheet(d){
+  if(d.periods&&d.periods.length){CONFIG.periods=d.periods.map(p=>({...p,zuhr:CONFIG.zuhr}))}
+  if(d.hijri&&d.hijri.length){CONFIG.hijriMonths=d.hijri}
+}
+async function loadSheet(){
+  if(!CONFIG.sheetId)return;
+  const url=tab=>`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
+  try{
+    const [a,b]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"})]);
+    if(!a.ok||!b.ok)return;
+    const periods=csvRows(await a.text()).slice(1).map(r=>({from:pDate(r[0]),to:pDate(r[1]),fajr:pTime(r[2]),asr:pTime(r[3]),isha:pTime(r[4])}))
+      .filter(p=>p.from&&p.to&&p.fajr&&p.asr&&p.isha&&p.from<=p.to).sort((x,y)=>x.from<y.from?-1:1);
+    const hijri=csvRows(await b.text()).slice(1).map(r=>({start:pDate(r[0]),month:pMonth(r[1]),year:+(r[2]||"").trim()}))
+      .filter(h=>h.start&&h.month&&h.year>1400&&h.year<1600);
+    if(!periods.length&&!hijri.length)return;
+    const d={periods,hijri};
+    applySheet(d); try{localStorage.setItem("mvSheet",JSON.stringify(d))}catch(e){}
+    day=null;   // rebuild the screen with the new data on the next tick
+  }catch(e){}
+}
+try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(c)}catch(e){}
+
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
 
 function buildDay(now){
@@ -326,6 +362,7 @@ function tick(){
   }
 }
 tick(); setInterval(tick,1000);
+loadSheet();
 // Reload every 15 minutes to pick up new timings — only if the page is reachable, so a dropped connection never blanks the screen
 setInterval(()=>{fetch(location.href,{cache:"no-store"}).then(r=>{if(r.ok)location.reload()}).catch(()=>{})},15*60*1000);
 }
