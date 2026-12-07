@@ -235,8 +235,14 @@ function pTime(v){const m=(v||"").trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*
   let h,mi;if(m[1]){h=+m[1]%12+(/p/i.test(m[3])?12:0);mi=+m[2]}else{h=+m[4];mi=+m[5]}if(h>23||mi>59)return null;
   return `${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}`}
 function pMonth(v){v=(v||"").trim();if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=12)return +v;return MONTHS[v.toLowerCase().replace(/[^a-z]/g,"")]||null}
+function dayBefore(iso){const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function chainPeriods(list){
+  const ps=list.filter(p=>p&&p.from).map(p=>({...p})).sort((a,b)=>a.from<b.from?-1:1);
+  ps.forEach((p,i)=>{p.to=i+1<ps.length?dayBefore(ps[i+1].from):"9999-12-31"});
+  return ps;
+}
 function applySheet(d){
-  if(d.periods&&d.periods.length){CONFIG.periods=d.periods.map(p=>({...p,zuhr:CONFIG.zuhr}))}
+  if(d.periods&&d.periods.length){CONFIG.periods=chainPeriods(d.periods).map(p=>({...p,zuhr:CONFIG.zuhr}))}
   if(d.hijri&&d.hijri.length){CONFIG.hijriMonths=d.hijri}
 }
 async function loadSheet(){
@@ -245,8 +251,11 @@ async function loadSheet(){
   try{
     const [a,b]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"})]);
     if(!a.ok||!b.ok)return;
-    const periods=csvRows(await a.text()).slice(1).map(r=>({from:pDate(r[0]),to:pDate(r[1]),fajr:pTime(r[2]),asr:pTime(r[3]),isha:pTime(r[4])}))
-      .filter(p=>p.from&&p.to&&p.fajr&&p.asr&&p.isha&&p.from<=p.to).sort((x,y)=>x.from<y.from?-1:1);
+    const rowsA=csvRows(await a.text()), head=(rowsA[0]||[]).map(h=>h.toLowerCase());
+    const col=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
+    const cS=col("from","start","begin"), cF=col("fajr"), cA=col("asr"), cI=col("isha");
+    const periods=(cS<0||cF<0||cA<0||cI<0)?[]:rowsA.slice(1).map(r=>({from:pDate(r[cS]),fajr:pTime(r[cF]),asr:pTime(r[cA]),isha:pTime(r[cI])}))
+      .filter(p=>p.from&&p.fajr&&p.asr&&p.isha);
     const hijri=csvRows(await b.text()).slice(1).map(r=>({start:pDate(r[0]),month:pMonth(r[1]),year:+(r[2]||"").trim()}))
       .filter(h=>h.start&&h.month&&h.year>1400&&h.year<1600);
     if(!periods.length&&!hijri.length)return;
@@ -255,6 +264,7 @@ async function loadSheet(){
     day=null;   // rebuild the screen with the new data on the next tick
   }catch(e){}
 }
+applySheet({periods:CONFIG.periods});   // built-in list follows the same "until the next one starts" rule
 try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(c)}catch(e){}
 
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
