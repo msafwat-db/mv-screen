@@ -326,7 +326,8 @@ function tick(){
   }
 }
 tick(); setInterval(tick,1000);
-setInterval(()=>{const t=tzParts(new Date());if(t.h===3&&t.mi===0&&t.s<2)location.reload()},1000);
+// Reload every 15 minutes to pick up new timings — only if the page is reachable, so a dropped connection never blanks the screen
+setInterval(()=>{fetch(location.href,{cache:"no-store"}).then(r=>{if(r.ok)location.reload()}).catch(()=>{})},15*60*1000);
 }
 </script>
 </body>
