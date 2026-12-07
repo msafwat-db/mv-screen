@@ -37,6 +37,27 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .greg{font-family:var(--sans);font-size:4.3rem;font-weight:400;letter-spacing:.04em;color:var(--ink-2);white-space:nowrap}
 
 /* clock */
+/* Ramadan theme */
+.rm{display:none;align-items:center;justify-content:center;gap:2.4rem;margin-top:2.6rem;color:var(--gold)}
+.rm span{font-family:var(--serif);font-style:italic;font-weight:600;font-size:6.4rem;line-height:1;color:var(--maroon)}
+.rm-art{width:9rem;height:6rem;flex:none}
+.rm-art.flip{transform:scaleX(-1)}
+.ramadan .rm{display:flex}
+.ramadan .screen{background:
+  radial-gradient(circle at 12% 9%,rgba(176,141,74,.22) 0 .25rem,transparent .3rem),
+  radial-gradient(circle at 86% 13%,rgba(176,141,74,.25) 0 .3rem,transparent .35rem),
+  radial-gradient(circle at 70% 4%,rgba(176,141,74,.18) 0 .2rem,transparent .25rem),
+  radial-gradient(circle at 30% 15%,rgba(176,141,74,.18) 0 .2rem,transparent .25rem),
+  linear-gradient(180deg,rgba(176,141,74,.10),transparent 30%),var(--paper)}
+.ramadan .clock{margin-top:1.6rem;font-size:17rem}
+.ramadan .next{margin-top:2.4rem}
+.ramadan .list{margin-top:2rem}
+.ramadan .row{padding-top:1rem;padding-bottom:1rem}
+.ramadan .row .n{font-size:5.6rem}
+.ramadan .row .t{font-size:7.8rem}
+.ramadan .row .sub{font-size:2.6rem;margin-top:.2rem}
+.ramadan .row[data-k=imsak] .t,.ramadan .row[data-k=imsak] .n{color:var(--ink-2)}
+.ramadan .jum{margin-top:2.4rem}
 .clock{text-align:center;margin-top:3.5rem;line-height:1;font-family:var(--serif);font-style:italic;font-weight:600;font-size:20rem;letter-spacing:0}
 .clock .s{font-size:.32em;color:var(--ink-2);font-weight:400;margin-left:.15em}
 .clock .ap{font-size:.26em;font-weight:500;color:var(--ink-2);margin-left:.2em}
@@ -125,6 +146,11 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
     </div>
   </header>
 
+  <div class="rm" id="rm"><svg class="rm-art" viewBox="0 0 120 80" aria-hidden="true"><defs><mask id="cm"><rect width="120" height="80" fill="#fff"/><circle cx="58" cy="34" r="27" fill="#000"/></mask></defs>
+<circle cx="46" cy="42" r="30" fill="currentColor" mask="url(#cm)"/>
+<path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(88 22) scale(1.1)"/><path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(104 48) scale(.6)"/><path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(80 62) scale(.45)"/></svg><span>Ramadan Mubarak</span><svg class="rm-art flip" viewBox="0 0 120 80" aria-hidden="true"><defs><mask id="cm2"><rect width="120" height="80" fill="#fff"/><circle cx="58" cy="34" r="27" fill="#000"/></mask></defs>
+<circle cx="46" cy="42" r="30" fill="currentColor" mask="url(#cm2)"/>
+<path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(88 22) scale(1.1)"/><path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(104 48) scale(.6)"/><path d="M0,-10 L2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2Z" fill="currentColor" transform="translate(80 62) scale(.45)"/></svg></div>
   <div class="clock num" id="clock">&nbsp;</div>
 
   <section class="next" id="next"></section>
@@ -149,6 +175,8 @@ const CONFIG = {
   lat: 43.8590, lng: -79.5090,        // 9954 Keele St, Maple (Vaughan), ON
   maghribOffsetMin: 5,                 // Maghrib iqama = sunset + this
   holdAfterSunriseMin: 15,             // count-up shown this long after sunrise
+  // Ramadan (month 9): Fajr follows the calculated adhan, plus Tahajjud in the last nights. Values can also come from the sheet's Ramadan tab.
+  ramadan: { fajrAngle: 15, imsakAngle: 18, fajrIqamaAfterMin: 10, tahajjud: "", tahajjudFromDay: 20 },
   holdAfterIqamaMin: { fajr: 15, zuhr: 10, asr: 10, maghrib: 15, isha: 15 },   // minutes the "Iqama" panel stays after each iqama
   // Hijri months by moon sighting: add one line when each new month is announced.
   // start = the Gregorian date of the 1st of that month; month = 1 (Muharram) … 12 (Dhul Hijjah).
@@ -192,13 +220,13 @@ function daysBetween(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)
 
 /* Sunset — NOAA/Almanac algorithm, zenith 90.833°, ±1 min */
 /* Sunrise / sunset — NOAA solar calculator equations (fractional year), zenith 90.833° */
-function solarEvent(y,m,d,lat,lng,rise){
+function solarEvent(y,m,d,lat,lng,rise,zen=90.833){
   const r=Math.PI/180, doy=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5)+1;
   const calc=utcMin=>{
     const g=2*Math.PI/365*(doy-1+(utcMin/60-12)/24);
     const eqt=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
     const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
-    const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(dec))-Math.tan(lat*r)*Math.tan(dec))/r;
+    const ha=Math.acos(Math.cos(zen*r)/(Math.cos(lat*r)*Math.cos(dec))-Math.tan(lat*r)*Math.tan(dec))/r;
     return 720-4*(lng+(rise?ha:-ha))-eqt;
   };
   const min=calc(calc(720));
@@ -206,22 +234,24 @@ function solarEvent(y,m,d,lat,lng,rise){
 }
 const sunsetUTC=(y,m,d,lat,lng)=>solarEvent(y,m,d,lat,lng,false);
 const sunriseUTC=(y,m,d,lat,lng)=>solarEvent(y,m,d,lat,lng,true);
+const fajrUTC=(y,m,d,lat,lng,angle)=>solarEvent(y,m,d,lat,lng,true,90+angle);
 // Current period; if the list has run out, keep the most recent one until a new period is added
 const periodFor=iso=>CONFIG.periods.find(p=>iso>=p.from&&iso<=p.to)
   ||CONFIG.periods.filter(p=>p.from<=iso).sort((a,b)=>a.from<b.from?1:-1)[0]||null;
 const nextAfter=iso=>CONFIG.periods.filter(p=>p.from>iso).sort((a,b)=>a.from<b.from?-1:1)[0]||null;
 
 const HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
-function hijriText(now,t){
-  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(now);
+function hijriParts(now,t){
   const m=CONFIG.hijriMonths.filter(x=>x.start<=t.iso).sort((a,b)=>a.start<b.start?1:-1)[0];
-  if(m){
-    const d=daysBetween(m.start,t.iso)+1;
-    if(d<=30) return `${wd} ${d} ${HM[m.month-1]} ${m.year} هـ`;
-  }
-  // no sighting entered for this month yet → fall back to the Umm al-Qura calendar
-  return new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric"})
-    .format(now).replace(/\s*هـ?$/,"").replace("،","")+" هـ";
+  if(m){const d=daysBetween(m.start,t.iso)+1;if(d<=30)return {d,m:m.month,y:m.year}}
+  // no sighting entered for this month yet → Umm al-Qura calendar
+  const p={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"})
+    .formatToParts(now).forEach(x=>p[x.type]=x.value);
+  return {d:+p.day,m:+p.month,y:parseInt(p.year)};
+}
+function hijriText(now,t){
+  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(now), h=hijriParts(now,t);
+  return `${wd} ${h.d} ${HM[h.m-1]} ${h.y} هـ`;
 }
 /* ---- Google Sheet loader: keeps the built-in lists if the sheet can't be read ---- */
 const MONTHS={muharram:1,safar:2,rabialawwal:3,rabiulawwal:3,rabialakhir:4,rabialthani:4,rabiuthani:4,rabialakhar:4,jumadaalula:5,jumadaalawwal:5,jumadaalakhirah:6,jumadaalthaniyah:6,jumadaalthani:6,jumadaalakhira:6,rajab:7,shaban:8,ramadan:9,ramadhan:9,shawwal:10,dhulqadah:11,dhulqidah:11,dhulqadah:11,dhulhijjah:12};
@@ -244,12 +274,13 @@ function chainPeriods(list){
 function applySheet(d){
   if(d.periods&&d.periods.length){CONFIG.periods=chainPeriods(d.periods).map(p=>({...p,zuhr:CONFIG.zuhr}))}
   if(d.hijri&&d.hijri.length){CONFIG.hijriMonths=d.hijri}
+  if(d.ramadan){Object.assign(CONFIG.ramadan,d.ramadan)}
 }
 async function loadSheet(){
   if(!CONFIG.sheetId)return;
   const url=tab=>`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
   try{
-    const [a,b]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"})]);
+    const [a,b,c]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"}),fetch(url("Ramadan"),{cache:"no-store"}).catch(()=>null)]);
     if(!a.ok||!b.ok)return;
     const rowsA=csvRows(await a.text()), head=(rowsA[0]||[]).map(h=>h.toLowerCase());
     const col=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
@@ -258,8 +289,13 @@ async function loadSheet(){
       .filter(p=>p.from&&p.fajr&&p.asr&&p.isha);
     const hijri=csvRows(await b.text()).slice(1).map(r=>({start:pDate(r[0]),month:pMonth(r[1]),year:+(r[2]||"").trim()}))
       .filter(h=>h.start&&h.month&&h.year>1400&&h.year<1600);
+    let ramadan=null;
+    if(c&&c.ok){ramadan={};for(const r of csvRows(await c.text()).slice(1)){const k=(r[0]||"").toLowerCase(),v=(r[1]||"").trim();
+      if(k.includes("tahajjud")&&k.includes("time"))ramadan.tahajjud=pTime(v)||"";
+      else if(k.includes("tahajjud")&&/\d/.test(v)&&+v>=1&&+v<=30)ramadan.tahajjudFromDay=+v;
+      else if(k.includes("fajr")&&/^\d{1,2}$/.test(v))ramadan.fajrIqamaAfterMin=+v;}}
     if(!periods.length&&!hijri.length)return;
-    const d={periods,hijri};
+    const d={periods,hijri,ramadan};
     applySheet(d); try{localStorage.setItem("mvSheet",JSON.stringify(d))}catch(e){}
     day=null;   // rebuild the screen with the new data on the next tick
   }catch(e){}
@@ -269,26 +305,43 @@ try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(
 
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
 
-function buildDay(now){
-  const t=tzParts(now), cur=periodFor(t.iso);
-  $("hijri").textContent=hijriText(now,t);
-  $("greg").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"}).format(now);
-
+function dayItems(now){
+  const t=tzParts(now), cur=periodFor(t.iso), h=hijriParts(now,t), R=CONFIG.ramadan, ram=h.m===9;
   const ss=sunsetUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng);
   const sunset=new Date((Math.floor(ss.getTime()/6e4)+1)*6e4);   // always the next whole minute (4:41:03 → 4:42)
-  items=PRAYERS.map(p=>{
+  const list=PRAYERS.map(p=>{
     if(p.key==="maghrib") return {...p,date:new Date(sunset.getTime()+CONFIG.maghribOffsetMin*6e4),
       label:date12(sunset),sub:`+ ${CONFIG.maghribOffsetMin} minutes`};
+    if(p.key==="fajr"&&ram){   // Ramadan: adhan by calculation, iqama a set time after it
+      const f=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.fajrAngle), adhan=new Date((Math.floor(f.getTime()/6e4)+1)*6e4);
+      return {...p,date:new Date(adhan.getTime()+R.fajrIqamaAfterMin*6e4),label:date12(adhan),sub:`+ ${R.fajrIqamaAfterMin} minutes`};
+    }
     const v=cur?cur[p.key]:null;
     return {...p,date:v?atLocal(t.y,t.m,t.d,v):null,label:v?hhmm12(v):null};
   });
+  if(ram){   // Imsak: end of suhoor, rounded down to the minute
+    const im=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.imsakAngle), imsak=new Date(Math.floor(im.getTime()/6e4)*6e4);
+    list.unshift({key:"imsak",en:"Imsak",date:imsak,label:date12(imsak)});
+  }
+  if(ram&&R.tahajjud&&h.d>=R.tahajjudFromDay)
+    list.push({key:"tahajjud",en:"Tahajjud",date:atLocal(t.y,t.m,t.d,R.tahajjud),label:hhmm12(R.tahajjud)});
+  return {t,cur,h,ram,list};
+}
+
+function buildDay(now){
+  const {t,cur,h,ram,list}=dayItems(now);
+  document.body.classList.toggle("ramadan",ram);
+  $("hijri").textContent=hijriText(now,t);
+  $("greg").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"}).format(now);
+  items=list.slice();
   const fri=t.wd==="Fri"; isFri=fri;
   jumQuiet=fri?[atLocal(t.y,t.m,t.d,CONFIG.jumuah.khutbah),atLocal(t.y,t.m,t.d,CONFIG.jumuah.quietUntil)]:null;
   const sr=sunriseUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng);
   sunrise=new Date(Math.floor(sr.getTime()/6e4)*6e4);   // round down to the minute
   const jum={key:"jumuah",en:"Jumu'ah",ar:"الجمعة",date:atLocal(t.y,t.m,t.d,CONFIG.jumuah.khutbah)};   // countdown runs to the khutbah
 
-  $("list").innerHTML=items.map(it=>`
+  list.sort((a,b)=>(a.date||Infinity)-(b.date||Infinity));
+  $("list").innerHTML=list.map(it=>`
     <div class="row" data-k="${it.key}">
       <div class="n">${it.en}</div>
       <div class="t num">${it.label?show(it.label):"—"}${it.sub?`<span class="sub">${it.sub}</span>`:""}</div>
@@ -298,20 +351,23 @@ function buildDay(now){
       <div class="c"><span>Khutbah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.khutbah))}</b></div>
       <div class="c"><span>Salah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.salah))}</b></div>
     </div>`;
-  if(fri){ items=items.filter(i=>i.key!=="zuhr").concat(jum).sort((a,b)=>a.date-b.date); }
+  if(fri){ items=items.filter(i=>i.key!=="zuhr").concat(jum); }
+  items.sort((a,b)=>(a.date||0)-(b.date||0));
 
   // upcoming change (only what actually changes)
   const nxt=cur?nextAfter(cur.to):nextAfter(t.iso);
   let html="";
   if(nxt){
-    const ch=PRAYERS.filter(p=>p.key!=="maghrib"&&(!cur||cur[p.key]!==nxt[p.key]));
+    const nRam=dayItems(atLocal(...nxt.from.split("-").map(Number),"12:00")).ram;
+    const ch=PRAYERS.filter(p=>p.key!=="maghrib"&&(!cur||cur[p.key]!==nxt[p.key]||(p.key==="fajr"&&nRam!==ram)));
     if(ch.length) html=`<div class="h">${daysBetween(t.iso,nxt.from)===1?"Changes tomorrow":`Next change: ${shortDate(nxt.from).replace(",","")}, ${nxt.from.slice(0,4)}`}</div>`+
-      ch.map(p=>`<div class="i"><span>${p.en}</span><b class="num">${plain(hhmm12(nxt[p.key]))}</b></div>`).join("");
+      ch.map(p=>`<div class="i"><span>${p.en}</span><b class="num">${p.key==="fajr"&&nRam?`Adhan + ${CONFIG.ramadan.fajrIqamaAfterMin}`:plain(hhmm12(nxt[p.key]))}</b></div>`).join("");
   }
   $("change").innerHTML=html;
 }
 
-function tomorrowFajr(now){const t=tzParts(new Date(now.getTime()+864e5)),p=periodFor(t.iso);return p?show(hhmm12(p.fajr)):""}
+function tomorrowFirst(now){const n=new Date(now.getTime()+864e5),{list}=dayItems(n);
+  const f=list.filter(i=>i.date).sort((a,b)=>a.date-b.date)[0];return f||{en:"Fajr",date:null}}
 function dur(ms){const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%60;
   return h?`${h} hr ${mm} min`:`${mm} min`}
 
@@ -323,7 +379,7 @@ function tick(){
 
   const holdOf=k=>(CONFIG.holdAfterIqamaMin[k]||15)*6e4, srHold=CONFIG.holdAfterSunriseMin*6e4;
   const quiet=!!jumQuiet&&now>=jumQuiet[0]&&now<jumQuiet[1];        // Jumu'ah in progress: no counters
-  const live=quiet?null:items.find(i=>i.key!=="jumuah"&&i.date&&i.date<=now&&now-i.date<holdOf(i.key));   // iqama just started
+  const live=quiet?null:items.find(i=>i.key!=="jumuah"&&i.key!=="imsak"&&i.date&&i.date<=now&&now-i.date<holdOf(i.key));   // iqama just started
   const up=items.find(i=>i.date&&i.date>now);
   const fajr=items.find(i=>i.key==="fajr");
   // after Fajr's iqama window: count down to sunrise, then count up for 15 min after it
@@ -363,12 +419,13 @@ function tick(){
       <div class="pt num">${show(date12(up.date))}</div>
       <div class="cd">Khutbah in <b class="num">${dur(up.date-now)}</b></div>`;
   } else if(up){
-    box.innerHTML=`<div class="lbl">Next iqama</div>
+    box.innerHTML=`<div class="lbl">${up.key==="imsak"?"Next":"Next iqama"}</div>
       <div class="pn">${up.en}</div>
       <div class="pt num">${show(date12(up.date))}</div>
       <div class="cd">in <b class="num">${dur(up.date-now)}</b></div>`;
   } else {
-    box.innerHTML=`<div class="lbl">Next iqama</div><div class="pn">Fajr</div><div class="pt num">${tomorrowFajr(now)}</div><div class="cd">tomorrow</div>`;
+    const tf=tomorrowFirst(now);
+    box.innerHTML=`<div class="lbl">Next iqama</div><div class="pn">${tf.en}</div><div class="pt num">${tf.date?show(date12(tf.date)):""}</div><div class="cd">tomorrow</div>`;
   }
 }
 tick(); setInterval(tick,1000);
