@@ -46,7 +46,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .ramadan .clock{margin-top:1.6rem;font-size:17rem}
 .ramadan .next{margin-top:2.4rem}
 .ramadan .list{margin-top:2rem}
-.ramadan .row{padding-top:1rem;padding-bottom:1rem}
+.ramadan .row{padding-top:.7rem;padding-bottom:.7rem}
 .ramadan .row .n{font-size:5.6rem}
 .ramadan .row .t{font-size:7.8rem}
 .ramadan .row .sub{font-size:2.6rem;margin-top:.2rem}
@@ -59,7 +59,10 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 .ramadan .row .t{color:var(--gold)}
 .ramadan .row.on{background:#1E1C20;box-shadow:inset 1rem 0 0 var(--gold)}
 .ramadan .jum .c b,.ramadan .change .i b{color:var(--gold)}
-.ramadan .next{background:linear-gradient(160deg,#6E1E20,#3A0F11)}
+.ramadan .next,.ramadan .next.live{background:linear-gradient(160deg,#E7C97F 0%,#C9A256 55%,#A98236 100%);color:#1A1408}
+.ramadan .next.live .lbl{color:#4A1415}
+.ramadan .next .dot{background:#4A1415}
+.ramadan .next.sun{background:linear-gradient(160deg,#8A6A3A,#5C4524);color:#FFF8EC}
 .ramadan .foot{background:linear-gradient(90deg,rgba(214,180,106,0) 0%,rgba(214,180,106,.9) 28%,rgba(214,180,106,.9) 72%,rgba(214,180,106,0) 100%);color:#0B0C11}
 .sky{display:none;position:fixed;inset:0;pointer-events:none;z-index:0}
 .ramadan .sky{display:block}
@@ -190,7 +193,7 @@ const CONFIG = {
   maghribOffsetMin: 5,                 // Maghrib iqama = sunset + this
   holdAfterSunriseMin: 15,             // count-up shown this long after sunrise
   // Ramadan (month 9): Fajr follows the calculated adhan, plus Tahajjud in the last nights. Values can also come from the sheet's Ramadan tab.
-  ramadan: { fajrAngle: 15, imsakAngle: 18, fajrIqamaAfterMin: 10, tahajjud: "", tahajjudFromDay: 20 },
+  ramadan: { fajrAngle: 15, imsakAngle: 18, fajrIqamaAfterMin: 10, tahajjud: "", tahajjudFromDay: 21 },
   holdAfterIqamaMin: { fajr: 15, zuhr: 10, asr: 10, maghrib: 15, isha: 15 },   // minutes the "Iqama" panel stays after each iqama
   // Hijri months by moon sighting: add one line when each new month is announced.
   // start = the Gregorian date of the 1st of that month; month = 1 (Muharram) … 12 (Dhul Hijjah).
@@ -255,16 +258,19 @@ const periodFor=iso=>CONFIG.periods.find(p=>iso>=p.from&&iso<=p.to)
 const nextAfter=iso=>CONFIG.periods.filter(p=>p.from>iso).sort((a,b)=>a.from<b.from?-1:1)[0]||null;
 
 const HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
-function hijriParts(now,t){
-  const m=CONFIG.hijriMonths.filter(x=>x.start<=t.iso).sort((a,b)=>a.start<b.start?1:-1)[0];
-  if(m){const d=daysBetween(m.start,t.iso)+1;if(d<=30)return {d,m:m.month,y:m.year}}
+function addDays(iso,n){const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+// Hijri date of a Gregorian day (its daytime). After sunset the screen shows the next day's Hijri date.
+function hijriOf(iso){
+  const m=CONFIG.hijriMonths.filter(x=>x.start<=iso).sort((a,b)=>a.start<b.start?1:-1)[0];
+  if(m){const d=daysBetween(m.start,iso)+1;if(d<=30)return {d,m:m.month,y:m.year}}
   // no sighting entered for this month yet → Umm al-Qura calendar
-  const p={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"})
-    .formatToParts(now).forEach(x=>p[x.type]=x.value);
+  const [y,mo,da]=iso.split("-").map(Number), p={};
+  new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"})
+    .formatToParts(atLocal(y,mo,da,"12:00")).forEach(x=>p[x.type]=x.value);
   return {d:+p.day,m:+p.month,y:parseInt(p.year)};
 }
-function hijriText(now,t){
-  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(now), h=hijriParts(now,t);
+function hijriText(now,h){
+  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(now);
   return `${wd} ${h.d} ${HM[h.m-1]} ${h.y} هـ`;
 }
 /* ---- Google Sheet loader: keeps the built-in lists if the sheet can't be read ---- */
@@ -317,10 +323,11 @@ async function loadSheet(){
 applySheet({periods:CONFIG.periods});   // built-in list follows the same "until the next one starts" rule
 try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(c)}catch(e){}
 
+let ssIso=null, ssExact=null;
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
 
 function dayItems(now){
-  const t=tzParts(now), cur=periodFor(t.iso), h=hijriParts(now,t), R=CONFIG.ramadan, ram=h.m===9;
+  const t=tzParts(now), cur=periodFor(t.iso), h=hijriOf(t.iso), R=CONFIG.ramadan, ram=h.m===9;
   const ss=sunsetUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng);
   const sunset=new Date((Math.floor(ss.getTime()/6e4)+1)*6e4);   // always the next whole minute (4:41:03 → 4:42)
   const list=PRAYERS.map(p=>{
@@ -342,10 +349,16 @@ function dayItems(now){
   return {t,cur,h,ram,list};
 }
 
-function buildDay(now){
+function buildDay(now,night){
   const {t,cur,h,ram,list}=dayItems(now);
-  document.body.classList.toggle("ramadan",ram);
-  $("hijri").textContent=hijriText(now,t);
+  const hShown=night?hijriOf(addDays(t.iso,1)):h, ramTheme=hShown.m===9;   // the Hijri day starts at sunset
+  if(night){   // after Maghrib, tonight's Tahajjud (early tomorrow) belongs to this evening
+    const th=dayItems(atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00")).list.find(i=>i.key==="tahajjud");
+    for(let i=list.length-1;i>=0;i--) if(list[i].key==="tahajjud") list.splice(i,1);
+    if(th) list.push(th);
+  }
+  document.body.classList.toggle("ramadan",ramTheme);
+  $("hijri").textContent=hijriText(now,hShown);
   $("greg").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"}).format(now);
   items=list.slice();
   const fri=t.wd==="Fri"; isFri=fri;
@@ -371,7 +384,11 @@ function buildDay(now){
   // upcoming change (only what actually changes)
   const nxt=cur?nextAfter(cur.to):nextAfter(t.iso);
   let html="";
-  if(nxt){
+  if(ramTheme){   // Ramadan: show tomorrow's actual Fajr, Asr and Isha
+    const tl=dayItems(atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00")).list;
+    html=`<div class="h">Tomorrow</div>`+["fajr","asr","isha"].map(k=>{const it=tl.find(i=>i.key===k);
+      return `<div class="i"><span>${it.en}</span><b class="num">${it.label?plain(it.label):"—"}</b></div>`}).join("");
+  } else if(nxt){
     const nRam=dayItems(atLocal(...nxt.from.split("-").map(Number),"12:00")).ram;
     const ch=PRAYERS.filter(p=>p.key!=="maghrib"&&(!cur||cur[p.key]!==nxt[p.key]||(p.key==="fajr"&&nRam!==ram)));
     if(ch.length) html=`<div class="h">${daysBetween(t.iso,nxt.from)===1?"Changes tomorrow":`Next change: ${shortDate(nxt.from).replace(",","")}, ${nxt.from.slice(0,4)}`}</div>`+
@@ -387,7 +404,9 @@ function dur(ms){const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%6
 
 function tick(){
   const now=new Date(), t=tzParts(now);
-  if(t.iso!==day){day=t.iso;buildDay(now)}
+  if(ssIso!==t.iso){ssIso=t.iso;ssExact=sunsetUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng)}
+  const night=now>=ssExact, key=t.iso+(night?"n":"d");
+  if(key!==day){day=key;buildDay(now,night)}
   const c=parts12(t.h,t.mi);
   $("clock").innerHTML=`${c.t}<span class="s">:${String(t.s).padStart(2,"0")}</span><span class="ap">${c.ap}</span>`;
 
