@@ -367,7 +367,8 @@ function buildDay(now,night){
   sunrise=new Date(Math.floor(sr.getTime()/6e4)*6e4);   // round down to the minute
   const jum={key:"jumuah",en:"Jumu'ah",ar:"الجمعة",date:atLocal(t.y,t.m,t.d,CONFIG.jumuah.khutbah)};   // countdown runs to the khutbah
 
-  list.sort((a,b)=>(a.date||Infinity)-(b.date||Infinity));
+  const ORDER=["imsak","fajr","zuhr","asr","maghrib","isha","tahajjud"];   // Tahajjud listed under Isha
+  list.sort((a,b)=>ORDER.indexOf(a.key)-ORDER.indexOf(b.key));
   $("list").innerHTML=list.map(it=>`
     <div class="row" data-k="${it.key}">
       <div class="n">${it.en}${it.deg?`<span class="deg num">${it.deg}</span>`:""}</div>
