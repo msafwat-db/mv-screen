@@ -194,7 +194,7 @@ const CONFIG = {
   holdAfterSunriseMin: 15,             // count-up shown this long after sunrise
   // Ramadan (month 9): Fajr follows the calculated adhan, plus Tahajjud in the last nights. Values can also come from the sheet's Ramadan tab.
   ramadan: { fajrAngle: 15, imsakAngle: 18, fajrIqamaAfterMin: 10, tahajjud: "", tahajjudFromDay: 21 },
-  holdAfterIqamaMin: { fajr: 15, zuhr: 10, asr: 10, maghrib: 15, isha: 15 },   // minutes the "Iqama" panel stays after each iqama
+  holdAfterIqamaMin: { fajr: 15, zuhr: 10, asr: 10, maghrib: 15, isha: 15, tahajjud: 15 },   // minutes the "Iqama" panel stays after each iqama
   // Hijri months by moon sighting: add one line when each new month is announced.
   // start = the Gregorian date of the 1st of that month; month = 1 (Muharram) … 12 (Dhul Hijjah).
   hijriMonths: [
@@ -295,12 +295,13 @@ function applySheet(d){
   if(d.periods&&d.periods.length){CONFIG.periods=chainPeriods(d.periods).map(p=>({...p,zuhr:CONFIG.zuhr}))}
   if(d.hijri&&d.hijri.length){CONFIG.hijriMonths=d.hijri}
   if(d.ramadan){Object.assign(CONFIG.ramadan,d.ramadan)}
+  if(d.hold){Object.assign(CONFIG.holdAfterIqamaMin,d.hold)}
 }
 async function loadSheet(){
   if(!CONFIG.sheetId)return;
   const url=tab=>`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
   try{
-    const [a,b,c]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"}),fetch(url("Ramadan"),{cache:"no-store"}).catch(()=>null)]);
+    const [a,b,c,e]=await Promise.all([fetch(url("Iqama"),{cache:"no-store"}),fetch(url("Hijri"),{cache:"no-store"}),fetch(url("Ramadan"),{cache:"no-store"}).catch(()=>null),fetch(url("Now"),{cache:"no-store"}).catch(()=>null)]);
     if(!a.ok||!b.ok)return;
     const rowsA=csvRows(await a.text()), head=(rowsA[0]||[]).map(h=>h.toLowerCase());
     const col=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
@@ -314,8 +315,12 @@ async function loadSheet(){
       if(k.includes("tahajjud")&&k.includes("time"))ramadan.tahajjud=pTime(v)||"";
       else if(k.includes("tahajjud")&&/\d/.test(v)&&+v>=1&&+v<=30)ramadan.tahajjudFromDay=+v;
       else if(k.includes("fajr")&&/^\d{1,2}$/.test(v))ramadan.fajrIqamaAfterMin=+v;}}
+    let hold=null;   // "Now" tab: Prayer | Minutes
+    if(e&&e.ok){const rowsN=csvRows(await e.text());
+      if(rowsN[0]&&/prayer/i.test(rowsN[0][0]||"")){hold={};for(const r of rowsN.slice(1)){const k=(r[0]||"").toLowerCase().replace(/[^a-z]/g,""),v=(r[1]||"").trim();
+        if(["fajr","zuhr","asr","maghrib","isha","tahajjud"].includes(k)&&/^\d{1,2}$/.test(v))hold[k]=+v}}}
     if(!periods.length&&!hijri.length)return;
-    const d={periods,hijri,ramadan};
+    const d={periods,hijri,ramadan,hold};
     applySheet(d); try{localStorage.setItem("mvSheet",JSON.stringify(d))}catch(e){}
     day=null;   // rebuild the screen with the new data on the next tick
   }catch(e){}
@@ -411,7 +416,7 @@ function tick(){
   const c=parts12(t.h,t.mi);
   $("clock").innerHTML=`${c.t}<span class="s">:${String(t.s).padStart(2,"0")}</span><span class="ap">${c.ap}</span>`;
 
-  const holdOf=k=>(CONFIG.holdAfterIqamaMin[k]||15)*6e4, srHold=CONFIG.holdAfterSunriseMin*6e4;
+  const holdOf=k=>(CONFIG.holdAfterIqamaMin[k]??15)*6e4, srHold=CONFIG.holdAfterSunriseMin*6e4;
   const quiet=!!jumQuiet&&now>=jumQuiet[0]&&now<jumQuiet[1];        // Jumu'ah in progress: no counters
   const live=quiet?null:items.find(i=>i.key!=="jumuah"&&i.key!=="imsak"&&i.date&&i.date<=now&&now-i.date<holdOf(i.key));   // iqama just started
   const up=items.find(i=>i.date&&i.date>now);
