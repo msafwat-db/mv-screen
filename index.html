@@ -43,12 +43,6 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .rm-art{width:9rem;height:6rem;flex:none}
 .rm-art.flip{transform:scaleX(-1)}
 .ramadan .rm{display:flex}
-.ramadan .screen{background:
-  radial-gradient(circle at 12% 9%,rgba(176,141,74,.22) 0 .25rem,transparent .3rem),
-  radial-gradient(circle at 86% 13%,rgba(176,141,74,.25) 0 .3rem,transparent .35rem),
-  radial-gradient(circle at 70% 4%,rgba(176,141,74,.18) 0 .2rem,transparent .25rem),
-  radial-gradient(circle at 30% 15%,rgba(176,141,74,.18) 0 .2rem,transparent .25rem),
-  linear-gradient(180deg,rgba(176,141,74,.10),transparent 30%),var(--paper)}
 .ramadan .clock{margin-top:1.6rem;font-size:17rem}
 .ramadan .next{margin-top:2.4rem}
 .ramadan .list{margin-top:2rem}
@@ -56,7 +50,26 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .ramadan .row .n{font-size:5.6rem}
 .ramadan .row .t{font-size:7.8rem}
 .ramadan .row .sub{font-size:2.6rem;margin-top:.2rem}
-.ramadan .row[data-k=imsak] .t,.ramadan .row[data-k=imsak] .n{color:var(--ink-2)}
+.row .n .deg{font-family:var(--sans);font-style:normal;font-weight:300;font-size:.5em;color:var(--ink-2);margin-left:.2em}
+/* Ramadan night theme */
+body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--line:#2B2A30;--gold:#D6B46A;background:radial-gradient(120% 70% at 50% 0%,#17161D 0%,#0B0C11 60%)}
+.ramadan .screen{background:transparent}
+.ramadan .brand .name,.ramadan .rm span{color:var(--gold)}
+.ramadan .brand img{filter:brightness(0) invert(79%) sepia(38%) saturate(560%) hue-rotate(2deg) brightness(95%)}
+.ramadan .row .t{color:var(--gold)}
+.ramadan .row.on{background:#1E1C20;box-shadow:inset 1rem 0 0 var(--gold)}
+.ramadan .jum .c b,.ramadan .change .i b{color:var(--gold)}
+.ramadan .next{background:linear-gradient(160deg,#6E1E20,#3A0F11)}
+.ramadan .foot{background:linear-gradient(90deg,rgba(214,180,106,0) 0%,rgba(214,180,106,.9) 28%,rgba(214,180,106,.9) 72%,rgba(214,180,106,0) 100%);color:#0B0C11}
+.sky{display:none;position:fixed;inset:0;pointer-events:none;z-index:0}
+.ramadan .sky{display:block}
+.ramadan .screen{position:relative;z-index:1}
+.sky i{position:absolute;width:var(--s);height:var(--s);background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:.15;animation:tw var(--d) ease-in-out infinite;animation-delay:var(--w)}
+@keyframes tw{50%{opacity:.85}}
+.ramadan .rm-art{animation:float 6s ease-in-out infinite}
+.ramadan .rm-art.flip{animation-name:floatf}
+@keyframes float{50%{transform:translateY(-.8rem) rotate(-4deg)}}
+@keyframes floatf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-.8rem) rotate(-4deg)}}
 .ramadan .jum{margin-top:2.4rem}
 .clock{text-align:center;margin-top:3.5rem;line-height:1;font-family:var(--serif);font-style:italic;font-weight:600;font-size:20rem;letter-spacing:0}
 .clock .s{font-size:.32em;color:var(--ink-2);font-weight:400;margin-left:.15em}
@@ -133,6 +146,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 </style>
 </head>
 <body>
+<div class="sky" id="sky"></div>
 <div class="screen">
 
   <header class="head">
@@ -314,14 +328,14 @@ function dayItems(now){
       label:date12(sunset),sub:`+ ${CONFIG.maghribOffsetMin} minutes`};
     if(p.key==="fajr"&&ram){   // Ramadan: adhan by calculation, iqama a set time after it
       const f=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.fajrAngle), adhan=new Date((Math.floor(f.getTime()/6e4)+1)*6e4);
-      return {...p,date:new Date(adhan.getTime()+R.fajrIqamaAfterMin*6e4),label:date12(adhan),sub:`+ ${R.fajrIqamaAfterMin} minutes`};
+      return {...p,deg:`${R.fajrAngle}°`,date:new Date(adhan.getTime()+R.fajrIqamaAfterMin*6e4),label:date12(adhan),sub:`+ ${R.fajrIqamaAfterMin} minutes`};
     }
     const v=cur?cur[p.key]:null;
     return {...p,date:v?atLocal(t.y,t.m,t.d,v):null,label:v?hhmm12(v):null};
   });
   if(ram){   // Imsak: end of suhoor, rounded down to the minute
     const im=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.imsakAngle), imsak=new Date(Math.floor(im.getTime()/6e4)*6e4);
-    list.unshift({key:"imsak",en:"Imsak",date:imsak,label:date12(imsak)});
+    list.unshift({key:"imsak",en:"Stop Eating",deg:`${R.imsakAngle}°`,date:imsak,label:date12(imsak)});
   }
   if(ram&&R.tahajjud&&h.d>=R.tahajjudFromDay)
     list.push({key:"tahajjud",en:"Tahajjud",date:atLocal(t.y,t.m,t.d,R.tahajjud),label:hhmm12(R.tahajjud)});
@@ -343,7 +357,7 @@ function buildDay(now){
   list.sort((a,b)=>(a.date||Infinity)-(b.date||Infinity));
   $("list").innerHTML=list.map(it=>`
     <div class="row" data-k="${it.key}">
-      <div class="n">${it.en}</div>
+      <div class="n">${it.en}${it.deg?`<span class="deg num">${it.deg}</span>`:""}</div>
       <div class="t num">${it.label?show(it.label):"—"}${it.sub?`<span class="sub">${it.sub}</span>`:""}</div>
     </div>`).join("");
   $("jum").innerHTML=`<div class="jn">Jumu'ah</div>
@@ -427,6 +441,11 @@ function tick(){
     const tf=tomorrowFirst(now);
     box.innerHTML=`<div class="lbl">Next iqama</div><div class="pn">${tf.en}</div><div class="pt num">${tf.date?show(date12(tf.date)):""}</div><div class="cd">tomorrow</div>`;
   }
+}
+{ // stars for the Ramadan sky (fixed positions, slow twinkle)
+  let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  document.getElementById("sky").innerHTML=Array.from({length:46},()=>{const y=rnd()<.6?rnd()*30:rnd()*100;
+    return `<i style="left:${(rnd()*100).toFixed(1)}%;top:${y.toFixed(1)}%;--s:${(0.5+rnd()*1.3).toFixed(2)}rem;--d:${(4+rnd()*5).toFixed(1)}s;--w:${(-rnd()*8).toFixed(1)}s"></i>`}).join("");
 }
 tick(); setInterval(tick,1000);
 loadSheet();
