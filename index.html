@@ -23,7 +23,7 @@ html{font-size:clamp(3.6px, min(0.926vw, 0.52vh), 22px)}  /* 1rem ≈ 10px on a 
 html,body{height:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:hidden;
   display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-.screen{width:108rem;height:100%;max-height:192rem;display:flex;flex-direction:column;padding:4rem 6rem 18rem}
+.screen{width:108rem;height:100%;max-height:192rem;display:flex;flex-direction:column;padding:4rem 6rem 3.5rem}
 .num{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -43,9 +43,12 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .rm-art{width:9rem;height:6rem;flex:none}
 .rm-art.flip{transform:scaleX(-1)}
 .ramadan .rm{display:flex}
-.ramadan .clock{margin-top:1.6rem;font-size:17rem}
+.ramadan .clock{margin-top:1.2rem;font-size:18rem}
 .ramadan .next{margin-top:2.4rem}
-.ramadan .list{margin-top:2rem}
+.ramadan .list{margin-top:calc(var(--gap) - .7rem)}
+.ramadan .screen{--gap:3rem}
+.ramadan .brow{padding:1.5rem 0 1.7rem}
+.ramadan .blabel{margin-bottom:1.2rem}
 .ramadan .row{padding-top:.7rem;padding-bottom:.7rem}
 .ramadan .row .n{font-size:5.6rem}
 .ramadan .row .t{font-size:7.8rem}
@@ -58,7 +61,6 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 .ramadan .brand img{filter:brightness(0) invert(79%) sepia(38%) saturate(560%) hue-rotate(2deg) brightness(95%)}
 .ramadan .row .t{color:var(--gold)}
 .ramadan .row.on{background:#1E1C20;box-shadow:inset 1rem 0 0 var(--gold)}
-.ramadan .jum .c b,.ramadan .change .i b{color:var(--gold)}
 .ramadan .next,.ramadan .next.live{background:linear-gradient(160deg,#E7C97F 0%,#C9A256 55%,#A98236 100%);color:#1A1408}
 .ramadan .next.live .lbl{color:#4A1415}
 .ramadan .next .dot{background:#4A1415}
@@ -73,10 +75,9 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 .ramadan .rm-art.flip{animation-name:floatf}
 @keyframes float{50%{transform:translateY(-.8rem) rotate(-4deg)}}
 @keyframes floatf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-.8rem) rotate(-4deg)}}
-.ramadan .jum{margin-top:2.4rem}
-.clock{text-align:center;margin-top:3.5rem;line-height:1;font-family:var(--serif);font-style:italic;font-weight:600;font-size:20rem;letter-spacing:0}
-.clock .s{font-size:.32em;color:var(--ink-2);font-weight:400;margin-left:.15em}
-.clock .ap{font-size:.26em;font-weight:500;color:var(--ink-2);margin-left:.2em}
+.clock{text-align:center;margin-top:3rem;line-height:1;font-family:var(--sans);font-weight:400;font-size:27rem;letter-spacing:-.03em;color:var(--ink)}
+.clock .s{font-size:.24em;color:var(--ink-2);font-weight:300;margin-left:.12em;letter-spacing:0}
+.clock .ap{font-size:.2em;font-weight:300;color:var(--ink-2);margin-left:.25em;letter-spacing:.02em}
 
 /* next panel */
 .next{margin-top:3rem;background:var(--maroon);color:#FFF8EC;border-radius:2.4rem;
@@ -103,8 +104,41 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 @keyframes pulse{50%{opacity:.25}}
 
 /* prayer list */
-.list{margin-top:3rem}
-.row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:1.65rem 2.6rem;border-bottom:2px solid var(--line);transition:opacity .4s}
+.list{margin-top:calc(var(--gap) - 1.5rem)}
+.screen{--gap:5rem}
+/* bottom card: Jumu'ah + next change */
+.bottom{margin-top:var(--gap);background:var(--paper-2);border-radius:2.4rem;padding:.4rem 3rem}
+.brow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:2.1rem 0 2.3rem;transition:opacity .4s}
+.brow+.brow{border-top:2px solid var(--line)}
+.brow:empty{display:none}
+.blabel{grid-column:1/-1;text-align:center;font-family:var(--sans);font-weight:400;font-size:2.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);line-height:1.3;margin-bottom:1.6rem}
+.blabel small{font-size:1em;letter-spacing:.24em;color:inherit}
+.blabel small::before{content:"·";margin:0 .7em;letter-spacing:0}
+.bitem{text-align:center;min-width:0}
+.jum .bitem{grid-column:span 3}
+.jum .blabel{font-size:3rem}
+.jum .bitem span{font-size:2.4rem}
+.jum .bitem b{font-size:7rem}
+.change .bitem b{font-size:4.6rem}
+.change .bitem b.sm{font-size:3.6rem}
+.change .bitem{grid-column:span 2}
+.change .blabel{color:var(--ink)}
+.change.later .bitem{opacity:.38}
+.change.later .bitem b{color:var(--ink);font-weight:400}
+.bitem+.bitem{border-left:2px solid var(--line)}
+.bitem span{display:block;font-family:var(--sans);font-size:2.1rem;margin-bottom:.3rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.bitem b{display:block;font-family:var(--sans);font-weight:400;font-size:5.4rem;line-height:1.15;color:var(--ink);white-space:nowrap}
+.bitem b.sm{font-size:4.2rem}
+.change.soon .bitem.chg b{color:var(--maroon);font-weight:500}
+.change.soon .bitem.chg b{animation:pulse-glow 2.4s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{text-shadow:0 0 0 rgba(98,27,28,0)}50%{text-shadow:0 0 1.2rem rgba(98,27,28,.55),0 0 2.8rem rgba(98,27,28,.35)}}
+.jum.on .blabel{color:var(--maroon)}
+.jum.on .bitem b{color:var(--maroon)}
+.jum.past{opacity:.38}
+.ramadan .bottom{background:#16151B}
+.ramadan .change.soon .bitem.chg b,.ramadan .jum.on .bitem b,.ramadan .jum.on .blabel{color:var(--gold)}
+.ramadan .change.later .bitem b{color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:1.5rem 2.6rem;border-bottom:2px solid var(--line);transition:opacity .4s}
 .row .n{font-size:6.2rem;font-style:italic;font-weight:600;line-height:1;display:flex;align-items:baseline;gap:2.2rem}
 .row .n .ar{font-family:var(--arabic);font-weight:400;font-size:5.6rem;color:var(--ink-2)}
 .row .t{font-family:var(--sans);font-size:8.6rem;font-weight:400;line-height:1;text-align:right;color:var(--maroon)}
@@ -112,30 +146,13 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 .row .sub{display:block;font-size:3rem;font-weight:300;color:var(--ink-2);margin-top:.6rem;letter-spacing:.02em}
 .row.past{opacity:.38}
 .row.on{background:var(--paper-2);box-shadow:inset 1rem 0 0 var(--maroon)}
-.jum{margin-top:3.4rem;padding:1.6rem 2.6rem;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;border-radius:2rem;transition:opacity .4s}
-.jum .jn{text-align:center;font-size:5rem;font-style:italic;font-weight:600;line-height:1}
-.jum .jt{display:contents}
-.jum .c{text-align:center;border-left:2px solid var(--line)}
 
 
-.jum .c span{display:block;font-family:var(--sans);font-size:2.1rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
-.jum .c b{font-family:var(--sans);font-weight:400;font-size:4.4rem;line-height:1.15;color:var(--maroon)}
-.jum.on{background:var(--paper-2)}
-.jum.on .jn{color:var(--maroon)}
-.jum.past{opacity:.38}
 
 /* upcoming change */
-.change{margin-top:3.2rem;margin-bottom:5rem;opacity:.5;color:var(--ink-2);padding:1rem 2.6rem 0;
-  display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-family:var(--sans);font-weight:300}
-.change .i{padding:.4rem 0}
-.change .i+.i{border-left:2px solid var(--line)}
-.change .i span{display:block;font-size:2.1rem;letter-spacing:.2em;text-transform:uppercase}
-.change .i b{display:block;font-weight:400;font-size:4.4rem;line-height:1.15;color:var(--maroon)}
-.change .h{grid-column:1/-1;font-weight:500;color:var(--ink-2);font-size:2.8rem;letter-spacing:.04em;margin-bottom:1.4rem}
 
-.change:empty{display:none}
 
-.foot{margin:auto -6rem 0;padding:.8rem 0 .8rem .42em;text-align:center;font-family:var(--sans);font-size:2.4rem;line-height:1.3;font-weight:400;letter-spacing:.42em;color:#FFF8EC;background:linear-gradient(90deg,rgba(98,27,28,0) 0%,var(--maroon) 28%,var(--maroon) 72%,rgba(98,27,28,0) 100%)}
+.foot{display:none;margin:auto -6rem 0;padding:.8rem 0 .8rem .42em;text-align:center;font-family:var(--sans);font-size:2.4rem;line-height:1.3;font-weight:400;letter-spacing:.42em;color:#FFF8EC;background:linear-gradient(90deg,rgba(98,27,28,0) 0%,var(--maroon) 28%,var(--maroon) 72%,rgba(98,27,28,0) 100%)}
 
 /* phones and small windows: let it scroll and size from width */
 @media (max-width:700px){
@@ -174,9 +191,11 @@ body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--l
 
   <section class="list" id="list"></section>
 
-  <section class="jum" id="jum" data-k="jumuah"></section>
+  <section class="bottom">
+  <div class="brow jum" id="jum" data-k="jumuah"></div>
 
-  <section class="change" id="change"></section>
+  <div class="brow change" id="change"></div>
+  </section>
 
   <div class="foot">WWW.MASJIDVAUGHAN.CA</div>
 </div>
@@ -328,7 +347,7 @@ async function loadSheet(){
 applySheet({periods:CONFIG.periods});   // built-in list follows the same "until the next one starts" rule
 try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(c)}catch(e){}
 
-let ssIso=null, ssExact=null;
+let ssIso=null, ssExact=null, fajrCut=null;
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
 
 function dayItems(now){
@@ -339,7 +358,7 @@ function dayItems(now){
     if(p.key==="maghrib") return {...p,date:new Date(sunset.getTime()+CONFIG.maghribOffsetMin*6e4),
       label:date12(sunset),sub:`+ ${CONFIG.maghribOffsetMin} minutes`};
     if(p.key==="fajr"&&ram){   // Ramadan: adhan by calculation, iqama a set time after it
-      const f=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.fajrAngle), adhan=new Date((Math.floor(f.getTime()/6e4)+1)*6e4);
+      const f=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,R.fajrAngle), adhan=new Date(Math.floor(f.getTime()/6e4)*6e4);   // start of the minute (5:10:17 → 5:10)
       return {...p,deg:`${R.fajrAngle}°`,date:new Date(adhan.getTime()+R.fajrIqamaAfterMin*6e4),label:date12(adhan),sub:`+ ${R.fajrIqamaAfterMin} minutes`};
     }
     const v=cur?cur[p.key]:null;
@@ -357,10 +376,14 @@ function dayItems(now){
 function buildDay(now,night){
   const {t,cur,h,ram,list}=dayItems(now);
   const hShown=night?hijriOf(addDays(t.iso,1)):h, ramTheme=hShown.m===9;   // the Hijri day starts at sunset
-  if(night){   // after Maghrib, tonight's Tahajjud (early tomorrow) belongs to this evening
-    const th=dayItems(atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00")).list.find(i=>i.key==="tahajjud");
-    for(let i=list.length-1;i>=0;i--) if(list[i].key==="tahajjud") list.splice(i,1);
-    if(th) list.push(th);
+  // Stop Eating shows only from Maghrib until the Fajr adhan
+  const fajrIt=list.find(i=>i.key==="fajr");
+  fajrCut=ram&&fajrIt&&fajrIt.deg?atLocal(t.y,t.m,t.d,`${String(tzParts(new Date(fajrIt.date-CONFIG.ramadan.fajrIqamaAfterMin*6e4)).h).padStart(2,"0")}:${String(tzParts(new Date(fajrIt.date-CONFIG.ramadan.fajrIqamaAfterMin*6e4)).mi).padStart(2,"0")}`):null;
+  if(!night&&!(fajrCut&&now<fajrCut)) for(let i=list.length-1;i>=0;i--) if(list[i].key==="imsak") list.splice(i,1);
+  if(night){   // after Maghrib, tonight's Tahajjud and tomorrow's Stop Eating belong to this evening
+    const tl=dayItems(atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00")).list;
+    for(let i=list.length-1;i>=0;i--) if(list[i].key==="tahajjud"||list[i].key==="imsak") list.splice(i,1);
+    for(const k of ["imsak","tahajjud"]){const it=tl.find(i=>i.key===k);if(it)list.push(it)}
   }
   document.body.classList.toggle("ramadan",ramTheme);
   $("hijri").textContent=hijriText(now,hShown);
@@ -379,27 +402,31 @@ function buildDay(now,night){
       <div class="n">${it.en}${it.deg?`<span class="deg num">${it.deg}</span>`:""}</div>
       <div class="t num">${it.label?show(it.label):"—"}${it.sub?`<span class="sub">${it.sub}</span>`:""}</div>
     </div>`).join("");
-  $("jum").innerHTML=`<div class="jn">Jumu'ah</div>
-    <div class="jt">
-      <div class="c"><span>Khutbah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.khutbah))}</b></div>
-      <div class="c"><span>Salah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.salah))}</b></div>
-    </div>`;
+  $("jum").innerHTML=`<div class="blabel">Jumu'ah</div>
+    <div class="bitem"><span>Khutbah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.khutbah))}</b></div>
+    <div class="bitem"><span>Salah</span><b class="num">${plain(hhmm12(CONFIG.jumuah.salah))}</b></div>`;
   if(fri){ items=items.filter(i=>i.key!=="zuhr").concat(jum); }
   items.sort((a,b)=>(a.date||0)-(b.date||0));
 
   // upcoming change (only what actually changes)
   const nxt=cur?nextAfter(cur.to):nextAfter(t.iso);
-  let html="";
-  if(ramTheme){   // Ramadan: show tomorrow's actual Fajr, Asr and Isha
-    const tl=dayItems(atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00")).list;
-    html=`<div class="h">Tomorrow</div>`+["fajr","asr","isha"].map(k=>{const it=tl.find(i=>i.key===k);
-      return `<div class="i"><span>${it.en}</span><b class="num">${it.label?plain(it.label):"—"}</b></div>`}).join("");
+  let html="", soon=false;
+  const cell=(en,val,chg,sm)=>`<div class="bitem${chg?" chg":""}"><span>${en}</span><b class="num${sm?" sm":""}">${val}</b></div>`;
+  const tomorrowIso=addDays(t.iso,1), dLabel=iso=>`${shortDate(iso).replace(",","")}, ${iso.slice(0,4)}`;
+  if(ramTheme){   // Ramadan: tomorrow's actual Fajr, Asr and Isha
+    const tl=dayItems(atLocal(...tomorrowIso.split("-").map(Number),"12:00")).list;
+    html=`<div class="blabel">Tomorrow<small>${dLabel(tomorrowIso)}</small></div>`+["fajr","asr","isha"].map(k=>{const it=tl.find(i=>i.key===k);
+      return cell(it.en,it.label?plain(it.label):"—",false)}).join("");
   } else if(nxt){
     const nRam=dayItems(atLocal(...nxt.from.split("-").map(Number),"12:00")).ram;
-    const ch=PRAYERS.filter(p=>p.key!=="maghrib"&&(!cur||cur[p.key]!==nxt[p.key]||(p.key==="fajr"&&nRam!==ram)));
-    if(ch.length) html=`<div class="h">${daysBetween(t.iso,nxt.from)===1?"Changes tomorrow":`Next change: ${shortDate(nxt.from).replace(",","")}, ${nxt.from.slice(0,4)}`}</div>`+
-      ch.map(p=>`<div class="i"><span>${p.en}</span><b class="num">${p.key==="fajr"&&nRam?`Adhan + ${CONFIG.ramadan.fajrIqamaAfterMin}`:plain(hhmm12(nxt[p.key]))}</b></div>`).join("");
+    soon=daysBetween(t.iso,nxt.from)===1;
+    html=`<div class="blabel">${soon?"Changes tomorrow":"Next change"}<small>${dLabel(nxt.from)}</small></div>`+
+      ["fajr","asr","isha"].map(k=>{const p=PRAYERS.find(x=>x.key===k);
+        const chg=!cur||cur[k]!==nxt[k]||(k==="fajr"&&nRam!==ram);
+        return k==="fajr"&&nRam?cell(p.en,`Adhan + ${CONFIG.ramadan.fajrIqamaAfterMin}`,chg,true):cell(p.en,nxt[k]?plain(hhmm12(nxt[k])):"—",chg)}).join("");
   }
+  $("change").classList.toggle("soon",soon);
+  $("change").classList.toggle("later",!soon&&!ramTheme&&!!nxt);
   $("change").innerHTML=html;
 }
 
@@ -411,7 +438,7 @@ function dur(ms){const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%6
 function tick(){
   const now=new Date(), t=tzParts(now);
   if(ssIso!==t.iso){ssIso=t.iso;ssExact=sunsetUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng)}
-  const night=now>=ssExact, key=t.iso+(night?"n":"d");
+  const night=now>=ssExact, key=t.iso+(night?"n":(fajrCut&&now<fajrCut?"m":"d"));
   if(key!==day){day=key;buildDay(now,night)}
   const c=parts12(t.h,t.mi);
   $("clock").innerHTML=`${c.t}<span class="s">:${String(t.s).padStart(2,"0")}</span><span class="ap">${c.ap}</span>`;
