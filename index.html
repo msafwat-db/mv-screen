@@ -53,6 +53,9 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .ramadan .row .n{font-size:5.6rem}
 .ramadan .row .t{font-size:7.8rem}
 .ramadan .row .sub{font-size:2.6rem;margin-top:.2rem}
+.row.jm{grid-template-columns:1fr}
+.row .jmt{text-align:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:6.4rem;line-height:1.25;color:var(--maroon)}
+.ramadan .row .jmt{color:var(--gold)}
 .row .n .deg{font-family:var(--sans);font-style:normal;font-weight:300;font-size:.5em;color:var(--ink-2);margin-left:.2em}
 /* Ramadan night theme */
 body.ramadan{--paper:#0B0C11;--paper-2:#1B1A1F;--ink:#F4ECDD;--ink-2:#9C9384;--line:#2B2A30;--gold:#D6B46A;background:radial-gradient(120% 70% at 50% 0%,#17161D 0%,#0B0C11 60%)}
@@ -398,7 +401,8 @@ function buildDay(now,night){
 
   const ORDER=["imsak","fajr","zuhr","asr","maghrib","isha","tahajjud"];   // Tahajjud listed under Isha
   list.sort((a,b)=>ORDER.indexOf(a.key)-ORDER.indexOf(b.key));
-  $("list").innerHTML=list.map(it=>`
+  $("list").innerHTML=list.map(it=>fri&&it.key==="zuhr"?`
+    <div class="row jm" data-k="zuhr"><div class="jmt">Jumu'ah Mubarakah</div></div>`:`
     <div class="row" data-k="${it.key}">
       <div class="n">${it.en}${it.deg?`<span class="deg num">${it.deg}</span>`:""}</div>
       <div class="t num">${it.label?show(it.label):"—"}${it.sub?`<span class="sub">${it.sub}</span>`:""}</div>
@@ -457,7 +461,7 @@ function tick(){
   document.querySelectorAll(".row,.jum").forEach(r=>{
     const k=r.dataset.k, it=items.find(i=>i.key===k);
     r.classList.toggle("on",!!focus&&focus.key===k);
-    r.classList.toggle("past",(!!it&&!!it.date&&it.date<=now&&it!==live&&!(quiet&&k==="jumuah"))||(isFri&&k==="zuhr"));
+    r.classList.toggle("past",(!!it&&!!it.date&&it.date<=now&&it!==live&&!(quiet&&k==="jumuah"))||(isFri&&k==="zuhr"&&false));
   });
   const box=$("next");
   box.classList.toggle("live",!!live||quiet);
