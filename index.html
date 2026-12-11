@@ -288,9 +288,9 @@ function hijriOf(iso){
     .formatToParts(atLocal(y,mo,da,"12:00")).forEach(x=>p[x.type]=x.value);
   return {d:+p.day,m:+p.month,y:parseInt(p.year)};
 }
-function hijriText(now,h){
-  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(now);
-  return `${wd} ${h.d} ${HM[h.m-1]} ${h.y} هـ`;
+function hijriText(dayDate,h,isNight){   // "ليلة الجمعة" from Maghrib until Fajr, then "الجمعة"
+  const wd=new Intl.DateTimeFormat("ar",{timeZone:TZ,weekday:"long"}).format(dayDate);
+  return `${isNight?"ليلة ":""}${wd} ${h.d} ${HM[h.m-1]} ${h.y} هـ`;
 }
 /* ---- Google Sheet loader: keeps the built-in lists if the sheet can't be read ---- */
 const MONTHS={muharram:1,safar:2,rabialawwal:3,rabiulawwal:3,rabialakhir:4,rabialthani:4,rabiuthani:4,rabialakhar:4,jumadaalula:5,jumadaalawwal:5,jumadaalakhirah:6,jumadaalthaniyah:6,jumadaalthani:6,jumadaalakhira:6,rajab:7,shaban:8,ramadan:9,ramadhan:9,shawwal:10,dhulqadah:11,dhulqidah:11,dhulqadah:11,dhulhijjah:12};
@@ -347,7 +347,7 @@ async function loadSheet(){
 applySheet({periods:CONFIG.periods});   // built-in list follows the same "until the next one starts" rule
 try{const c=JSON.parse(localStorage.getItem("mvSheet")||"null");if(c)applySheet(c)}catch(e){}
 
-let ssIso=null, ssExact=null, fajrCut=null;
+let ssIso=null, ssExact=null, fajrCut=null, dawnIso=null, dawnAt=null;
 let day=null, items=[], sunrise=null, isFri=false, jumQuiet=null;   // items: {key,en,ar,date,label,sub}
 
 function dayItems(now){
@@ -386,7 +386,8 @@ function buildDay(now,night){
     for(const k of ["imsak","tahajjud"]){const it=tl.find(i=>i.key===k);if(it)list.push(it)}
   }
   document.body.classList.toggle("ramadan",ramTheme);
-  $("hijri").textContent=hijriText(now,hShown);
+  const preDawn=!night&&dawnAt&&now<dawnAt;
+  $("hijri").textContent=hijriText(night?atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00"):now,hShown,night||preDawn);
   $("greg").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"}).format(now);
   items=list.slice();
   const fri=t.wd==="Fri"; isFri=fri;
@@ -438,7 +439,8 @@ function dur(ms){const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%6
 function tick(){
   const now=new Date(), t=tzParts(now);
   if(ssIso!==t.iso){ssIso=t.iso;ssExact=sunsetUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng)}
-  const night=now>=ssExact, key=t.iso+(night?"n":(fajrCut&&now<fajrCut?"m":"d"));
+  if(dawnIso!==t.iso){dawnIso=t.iso;const f=fajrUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng,CONFIG.ramadan.fajrAngle);dawnAt=new Date(Math.floor(f.getTime()/6e4)*6e4)}   // Fajr adhan (15°)
+  const night=now>=ssExact, key=t.iso+(night?"n":((fajrCut&&now<fajrCut)||now<dawnAt?"m":"d"));
   if(key!==day){day=key;buildDay(now,night)}
   const c=parts12(t.h,t.mi);
   $("clock").innerHTML=`${c.t}<span class="s">:${String(t.s).padStart(2,"0")}</span><span class="ap">${c.ap}</span>`;
