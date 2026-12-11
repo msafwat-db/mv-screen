@@ -491,7 +491,7 @@ function tick(){
       <div class="cd">in <b class="num">${dur(up.date-now)}</b></div>`;
   } else {
     const tf=tomorrowFirst(now);
-    box.innerHTML=`<div class="lbl">Next iqama</div><div class="pn">${tf.en}</div><div class="pt num">${tf.date?show(date12(tf.date)):""}</div><div class="cd">tomorrow</div>`;
+    box.innerHTML=`<div class="lbl">Next iqama</div><div class="pn">${tf.en}</div><div class="pt num">${tf.date?show(date12(tf.date)):""}</div><div class="cd">${tf.date?`in <b class="num">${dur(tf.date-now)}</b>`:"tomorrow"}</div>`;
   }
 }
 { // stars for the Ramadan sky (fixed positions, slow twinkle)
