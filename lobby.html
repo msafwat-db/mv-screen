@@ -79,14 +79,15 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .bar.soon .chg .k{color:var(--maroon)}
 
 /* posters: a fixed 1280 × 1000 box across the full width; a 1280×1000 picture fills it exactly */
-.posters{flex:0 1 auto;width:100%;aspect-ratio:1280/1000;min-height:0;position:relative;border-radius:2.4rem;overflow:hidden;background:var(--maroon-2)}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.posters{flex:0 1 auto;width:100%;aspect-ratio:1280/1000;min-height:0;position:relative;border-radius:2.4rem;background:var(--maroon-2)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;border-radius:2.4rem;overflow:hidden}
 .slide.on{opacity:1}
 .slide .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(4rem) brightness(.6) saturate(1.1)}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.dots{position:absolute;left:0;right:0;bottom:1.8rem;display:flex;justify-content:center;gap:1.2rem;z-index:2}
-.dots i{width:1.3rem;height:1.3rem;border-radius:50%;background:rgba(255,248,236,.45)}
-.dots i.on{background:#FFF8EC}
+.dots{position:absolute;left:0;right:0;bottom:-3.1rem;display:flex;justify-content:center;gap:1.2rem;z-index:2}
+.dots i{width:1.2rem;height:1.2rem;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--maroon)}
+.ramadan .dots i.on{background:var(--gold)}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4rem;color:var(--cream);font-family:var(--sans);font-size:3.2rem;letter-spacing:.3em}
 .empty img{width:26rem;filter:brightness(0) invert(1)}
 
