@@ -162,9 +162,12 @@ const CONFIG = {
     { from: "2027-01-04", fajr: "06:45", asr: "15:25", isha: "19:20" },
   ],
 
-  // Posters. Later: fromSheet = true reads the sheet's "Slides" tab
-  // (Image | Start | End | Seconds). For this trial, sample posters are drawn below.
-  slides: { fromSheet: true, tab: "Slides", defaultSeconds: 12 },
+  // Posters. fromSheet = true reads two tabs of the sheet:
+  //  "Folder" (filled every few minutes by a small Google script): every image in the Drive folder.
+  //  "Slides" (typed by hand, optional): Image | Start | End | Seconds. Image = a folder file's name
+  //   or link to give it dates or its own time, or any other image link to add it.
+  // With fromSheet = false (preview), sample posters are drawn below.
+  slides: { fromSheet: true, tab: "Slides", folderTab: "Folder", defaultSeconds: 5 },
 };
 /* ===================================================================== */
 {
@@ -386,7 +389,8 @@ function applySheet(d){
 }
 async function loadSheet(){
   if(!CONFIG.sheetId)return;
-  const [iq,hj,now,rm,sl]=await Promise.all(["Iqama","Hijri","Now","Ramadan",CONFIG.slides.fromSheet?CONFIG.slides.tab:null].map(t=>t?getTab(t):null));
+  const fs=CONFIG.slides.fromSheet;
+  const [iq,hj,now,rm,sl,fd]=await Promise.all(["Iqama","Hijri","Now","Ramadan",fs?CONFIG.slides.tab:null,fs?CONFIG.slides.folderTab:null].map(t=>t?getTab(t):null));
   const d={};
   if(iq){const head=(iq[0]||[]).map(h=>h.toLowerCase()), col=(...n)=>head.findIndex(h=>n.some(x=>h.includes(x)));
     const cS=col("from","start","begin"),cF=col("fajr"),cA=col("asr"),cI=col("isha");
@@ -397,7 +401,7 @@ async function loadSheet(){
     if(k.includes("tahajjud")&&k.includes("time"))d.ramadan.tahajjud=pTime(v)||"";
     else if(k.includes("tahajjud")&&/^\d{1,2}$/.test(v))d.ramadan.tahajjudFromDay=+v;
     else if(k.includes("fajr")&&/^\d{1,2}$/.test(v))d.ramadan.fajrIqamaAfterMin=+v;}}
-  if(sl)d.slides=parseSlides(sl);
+  if(sl||fd)d.slides=parseSlides(sl,fd);
   if(!d.periods&&!d.hijri)return;
   applySheet(d);try{localStorage.setItem("mvLobby",JSON.stringify(d))}catch(e){}
   day=null;
@@ -405,13 +409,29 @@ async function loadSheet(){
 
 /* ---------- posters ---------- */
 // "Slides" tab: Image | Start | End | Seconds. Image = a Google Drive share link or any image address.
-function imageUrl(v){v=(v||"").trim();const id=(v.match(/\/d\/([\w-]{20,})/)||v.match(/[?&]id=([\w-]{20,})/)||[])[1];
+const driveId=v=>((v||"").match(/\/d\/([\w-]{20,})/)||(v||"").match(/[?&]id=([\w-]{20,})/)||[])[1]||null;
+function imageUrl(v){v=(v||"").trim();const id=driveId(v);
   return id?`https://lh3.googleusercontent.com/d/${id}=w1600`:/^https:\/\//.test(v)?v:null}
-function parseSlides(rows){
-  const head=(rows[0]||[]).map(h=>h.toLowerCase()), col=(...n)=>head.findIndex(h=>n.some(x=>h.includes(x)));
-  const cI=col("image","link","url","poster"),cS=col("start","from"),cE=col("end","until","to"),cD=col("second","duration");
-  if(cI<0)return null;   // not the Slides tab: keep what is showing
-  return rows.slice(1).map(r=>({src:imageUrl(r[cI]),start:cS<0?null:pDate(r[cS]),end:cE<0?null:pDate(r[cE]),sec:+(r[cD]||"")||null})).filter(s=>s.src);
+const nameKey=v=>(v||"").trim().toLowerCase().replace(/\.(jpe?g|png|gif|webp|heic|bmp|svg)$/,"");
+function headCols(rows){const head=(rows&&rows[0]||[]).map(h=>(h||"").toLowerCase());return (...n)=>head.findIndex(h=>n.some(x=>h.includes(x)))}
+// Folder tab (Image | Name) = every picture in the folder. Slides tab = optional dates/seconds, or extra pictures.
+// Returns null when neither tab looks right, so whatever is showing stays.
+function parseSlides(rows,folderRows){
+  let folder=null, extra=null;
+  if(folderRows){const col=headCols(folderRows),cI=col("image","link","url"),cN=col("name","file");
+    if(cI>=0)folder=folderRows.slice(1).map(r=>({src:imageUrl(r[cI]),id:driveId(r[cI]),name:nameKey(cN<0?"":r[cN])})).filter(f=>f.src)}
+  if(rows){const col=headCols(rows),cI=col("image","link","url","poster","file","name"),cS=col("start","from"),cE=col("end","until","to"),cD=col("second","duration");
+    if(cI>=0)extra=rows.slice(1).map(r=>{const v=(r[cI]||"").trim();return {v,id:driveId(v),name:nameKey(v),src:imageUrl(v),
+      start:cS<0?null:pDate(r[cS]),end:cE<0?null:pDate(r[cE]),sec:+(r[cD]||"")||null}}).filter(x=>x.v)}
+  if(!folder&&!extra)return null;
+  const used=new Set(), out=[];
+  for(const f of folder||[]){
+    const i=(extra||[]).findIndex(x=>(x.id&&x.id===f.id)||(!x.id&&x.name&&x.name===f.name));
+    const o=i>=0?extra[i]:null;if(i>=0)used.add(i);
+    out.push({src:f.src,start:o?o.start:null,end:o?o.end:null,sec:o?o.sec:null});
+  }
+  (extra||[]).forEach((x,i)=>{if(!used.has(i)&&x.src&&/^https:\/\//.test(x.v))out.push({src:x.src,start:x.start,end:x.end,sec:x.sec})});
+  return out;
 }
 function sample(w,h,bg,fg,acc,title,size){   // clearly-marked sample posters for the trial
   const s=Math.min(w,h)/1080;
@@ -458,7 +478,7 @@ function nextSlide(){
 try{const c=JSON.parse(localStorage.getItem("mvLobby")||"null");if(c)applySheet(c)}catch(e){}
 tick();setInterval(tick,1000);
 nextSlide();
-loadSheet();setInterval(loadSheet,15*60*1000);
+loadSheet();setInterval(loadSheet,5*60*1000);
 }
 </script>
 </body>
