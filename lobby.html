@@ -168,7 +168,7 @@ const CONFIG = {
   //  "Slides" (typed by hand, optional): Image | Start | End | Seconds. Image = a folder file's name
   //   or link to give it dates or its own time, or any other image link to add it.
   // With fromSheet = false (preview), sample posters are drawn below.
-  slides: { fromSheet: true, tab: "Slides", folderTab: "Folder", defaultSeconds: 5 },
+  slides: { fromSheet: true, tab: "Slides", folderTab: "Folder", defaultSeconds: 7 },
 };
 /* ===================================================================== */
 {
@@ -462,19 +462,24 @@ function nextSlide(){
     box.insertAdjacentHTML("afterbegin",`<div class="empty"><img src="${document.querySelector(".brand img").src}" alt="">WWW.MASJIDVAUGHAN.CA</div>`);
     $("dots").innerHTML="";fails=0;timer=setTimeout(nextSlide,60000);return;
   }
-  si=(si+1)%list.length;const s=list[si], img=new Image();
-  img.onload=()=>{
+  si=(si+1)%list.length;const s=list[si], img=loader(s.src);
+  let done=false;
+  const show=()=>{if(done)return;done=true;clearTimeout(slow);
     const el=document.createElement("div");el.className="slide";
     const bg=document.createElement("div");bg.className="bg";bg.style.backgroundImage=`url("${s.src.replace(/"/g,"%22")}")`;
-    img.alt="";el.append(bg,img);box.prepend(el);
+    const pic=img.cloneNode();pic.alt="";el.append(bg,pic);box.prepend(el);
     requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
     setTimeout(()=>box.querySelectorAll(".old").forEach(e=>e.remove()),1500);
     $("dots").innerHTML=list.length>1?list.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join(""):"";
     fails=0;timer=setTimeout(nextSlide,(s.sec||CONFIG.slides.defaultSeconds)*1000);
+    if(list.length>1)loader(list[(si+1)%list.length].src);   // start loading the next picture now, so it is ready in time
   };
-  img.onerror=()=>{fails++;timer=setTimeout(nextSlide,fails>=list.length?0:500)};   // skip a picture that won't load
-  img.src=s.src;
+  const skip=()=>{if(done)return;done=true;clearTimeout(slow);delete cache[s.src];fails++;timer=setTimeout(nextSlide,fails>=list.length?0:500)};
+  const slow=setTimeout(skip,30000);   // a picture that never finishes loading is skipped, and the current one stays up meanwhile
+  if(img.complete&&img.naturalWidth)show();else{img.addEventListener("load",show);img.addEventListener("error",skip)}
 }
+const cache={};
+function loader(src){if(!cache[src]){const i=new Image();i.decoding="async";i.src=src;cache[src]=i}return cache[src]}
 
 /* ---------- start ---------- */
 try{const c=JSON.parse(localStorage.getItem("mvLobby")||"null");if(c)applySheet(c)}catch(e){}
