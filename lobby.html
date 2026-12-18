@@ -20,15 +20,15 @@
 html{font-size:min(0.9259vw,0.5208vh)}
 html,body{height:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:hidden;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased}
-.screen{width:108rem;height:192rem;display:flex;flex-direction:column;padding:4.5rem 5rem 4.5rem;gap:3.8rem}
+.screen{width:108rem;height:192rem;display:flex;flex-direction:column;justify-content:space-between;padding:5rem 5rem 5rem;gap:4.4rem}
 .num{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
 .head{display:flex;align-items:center;justify-content:space-between;gap:3rem}
 .brand{display:flex;align-items:center;gap:2rem}
-.brand img{width:10.5rem;height:auto;display:block}
-.brand .name{font-size:5.2rem;line-height:.95;color:var(--maroon);font-weight:500}
+.brand img{width:11.5rem;height:auto;display:block}
+.brand .name{font-size:5.6rem;line-height:.95;color:var(--maroon);font-weight:500}
 .dates{text-align:right}
 .hijri{font-family:var(--arabic);font-size:3.9rem;line-height:1.35;direction:rtl;white-space:nowrap}
 .greg{font-family:var(--sans);font-size:3.5rem;font-weight:400;letter-spacing:.03em;color:var(--ink-2);white-space:nowrap}
@@ -38,7 +38,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .clock{align-self:center;line-height:1;font-family:var(--sans);font-weight:400;font-size:12.8rem;letter-spacing:-.03em;white-space:nowrap}
 .clock .s{font-size:.26em;color:var(--ink-2);font-weight:300;margin-left:.1em;letter-spacing:0}
 .clock .ap{font-size:.22em;font-weight:300;color:var(--ink-2);margin-left:.2em}
-.next{background:var(--maroon);color:var(--cream);border-radius:2.4rem;padding:2.6rem 3.6rem 2.8rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
+.next{background:var(--maroon);color:var(--cream);border-radius:2.4rem;padding:3.2rem 3.6rem 3.4rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
 .next .lbl{font-family:var(--sans);font-size:2.4rem;letter-spacing:.22em;text-transform:uppercase;color:#E8C27A}
 .next .row1{display:flex;align-items:baseline;justify-content:space-between;gap:2rem}
 .next .pn{font-size:7.6rem;font-style:italic;font-weight:600;line-height:1;white-space:nowrap}
@@ -54,11 +54,11 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 
 /* timetable: one card per prayer, adhan above iqama */
 .grid{display:grid;grid-template-columns:9.5rem repeat(5,minmax(0,1fr));gap:1.2rem}
-.col{display:grid;grid-template-rows:10rem 6.2rem 8.2rem auto;align-items:center;text-align:center;border-radius:2rem;background:var(--paper-2);padding:.6rem .4rem 1rem;transition:opacity .4s,background .4s}
+.col{display:grid;grid-template-rows:11rem 7rem 9.6rem auto;align-items:center;text-align:center;border-radius:2rem;background:var(--paper-2);padding:1rem .4rem 1.4rem;transition:opacity .4s,background .4s}
 .col .n{font-size:4.8rem;font-style:italic;font-weight:600;line-height:1;white-space:nowrap}
 .col .n .ar{display:block;font-family:var(--arabic);font-style:normal;font-weight:400;font-size:3.4rem;line-height:1.35;color:var(--ink-2);margin-top:.3rem}
 .col .ad{font-family:var(--sans);font-size:4.8rem;font-weight:300;line-height:1;color:var(--ink-2);border-top:2px solid var(--line);align-self:stretch;display:flex;align-items:center;justify-content:center}
-.col .iq{font-family:var(--sans);font-size:6rem;font-weight:400;line-height:1;color:var(--maroon)}
+.col .iq{font-family:var(--sans);font-size:6.2rem;font-weight:400;line-height:1;color:var(--maroon)}
 .col .x{align-self:start;font-family:var(--sans);font-size:2.2rem;font-weight:400;line-height:1.3;color:var(--ink-2);padding-top:.6rem;white-space:nowrap}
 .col .x span{display:block}
 .col.lab{background:none;text-align:left;padding-left:.4rem}
@@ -70,7 +70,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .col.on .n .ar,.col.on .ad,.col.on .x{color:rgba(255,248,236,.75);border-top-color:rgba(255,248,236,.2)}
 
 /* one line: Jumu'ah + next change */
-.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:1rem 2.6rem;background:var(--paper-2);border-radius:2rem;padding:1.9rem 2rem;font-family:var(--sans);font-size:2.4rem;font-weight:300;color:var(--ink);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:1rem 2.6rem;background:var(--paper-2);border-radius:2rem;padding:2.3rem 2rem;font-family:var(--sans);font-size:2.5rem;font-weight:300;color:var(--ink);white-space:nowrap}
 .bar .seg{display:flex;align-items:baseline;gap:1.2rem}
 .bar .k{font-size:1.9rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .bar b{font-weight:500;color:var(--maroon)}
@@ -78,8 +78,8 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:
 .bar .sep{width:2px;height:2.4rem;background:var(--line);align-self:center}
 .bar.soon .chg .k{color:var(--maroon)}
 
-/* posters */
-.posters{flex:1;position:relative;border-radius:2.4rem;overflow:hidden;background:var(--maroon-2)}
+/* posters: a fixed 1280 × 1000 box across the full width; a 1280×1000 picture fills it exactly */
+.posters{flex:0 1 auto;width:100%;aspect-ratio:1280/1000;min-height:0;position:relative;border-radius:2.4rem;overflow:hidden;background:var(--maroon-2)}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
 .slide.on{opacity:1}
 .slide .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(4rem) brightness(.6) saturate(1.1)}
@@ -439,13 +439,14 @@ function sample(w,h,bg,fg,acc,title,size){   // clearly-marked sample posters fo
   <rect width="100%" height="100%" fill="${bg}"/>
   <path d="M${w/2-260*s} ${h*.78} V${h*.42} a${260*s} ${300*s} 0 0 1 ${520*s} 0 V${h*.78} Z" fill="none" stroke="${acc}" stroke-width="${10*s}"/>
   <circle cx="${w/2}" cy="${h*.42-150*s}" r="${46*s}" fill="${acc}"/>
-  <text x="50%" y="${h*.12+40*s}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="${84*s}" fill="${fg}">${title}</text>
+  <text x="50%" y="${h*.09+40*s}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="${84*s}" fill="${fg}">${title}</text>
   <text x="50%" y="${h*.6}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="${56*s}" letter-spacing="${8*s}" fill="${fg}">SAMPLE POSTER</text>
   <text x="50%" y="${h*.6+80*s}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="${40*s}" fill="${acc}">${size}</text>
   <text x="50%" y="${h*.92}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="${32*s}" letter-spacing="${6*s}" fill="${fg}" opacity=".7">WWW.MASJIDVAUGHAN.CA</text></svg>`);
 }
 const SAMPLES=[
-  {src:sample(1080,1350,"#621B1C","#FFF8EC","#E8C27A","Your announcement here","1080 × 1350 · portrait 4:5"),sec:10},
+  {src:sample(1280,1000,"#621B1C","#FFF8EC","#E8C27A","Your announcement here","1280 × 1000 · fills the frame"),sec:10},
+  {src:sample(1080,1350,"#3E1011","#FFF8EC","#E8C27A","Your announcement here","1080 × 1350 · portrait 4:5"),sec:10},
   {src:sample(1080,1080,"#F2EADB","#1A1412","#621B1C","Your announcement here","1080 × 1080 · square"),sec:10},
   {src:sample(1920,1080,"#1B2A2F","#F4ECDD","#D6B46A","Your announcement here","1920 × 1080 · wide 16:9"),sec:10},
 ];
