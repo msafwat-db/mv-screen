@@ -244,7 +244,7 @@ function tzParts(d){
   const p={};
   new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",
     minute:"2-digit",second:"2-digit",hourCycle:"h23",weekday:"short"}).formatToParts(d).forEach(x=>p[x.type]=x.value);
-  return {y:+p.year,m:+p.month,d:+p.day,h:+p.hour,mi:+p.minute,s:+p.second,wd:p.weekday,iso:`${p.year}-${p.month}-${p.day}`};
+  return {y:+p.year,m:+p.month,d:+p.day,h:+p.hour,mi:+p.minute,s:+p.second,wd:p.weekday,dow:new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay(),iso:`${p.year}-${p.month}-${p.day}`};
 }
 function tzOffsetMs(d){const p=tzParts(d);return Date.UTC(p.y,p.m-1,p.d,p.h,p.mi,p.s)-Math.floor(d.getTime()/1000)*1000}
 function atLocal(y,m,d,hhmm){const [hh,mm]=hhmm.split(":").map(Number);const g=new Date(Date.UTC(y,m-1,d,hh,mm));return new Date(g.getTime()-tzOffsetMs(g))}
@@ -393,7 +393,7 @@ function buildDay(now,night){
   $("hijri").textContent=hijriText(night?atLocal(...addDays(t.iso,1).split("-").map(Number),"12:00"):now,hShown,night||preDawn);
   $("greg").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"}).format(now);
   items=list.slice();
-  const fri=t.wd==="Fri"; isFri=fri;
+  const fri=t.dow===5; isFri=fri;   // 5 = Friday
   jumQuiet=fri?[atLocal(t.y,t.m,t.d,CONFIG.jumuah.khutbah),atLocal(t.y,t.m,t.d,CONFIG.jumuah.quietUntil)]:null;
   const sr=sunriseUTC(t.y,t.m,t.d,CONFIG.lat,CONFIG.lng);
   sunrise=new Date(Math.floor(sr.getTime()/6e4)*6e4);   // round down to the minute
@@ -449,7 +449,7 @@ function tick(){
   const c=parts12(t.h,t.mi);
   $("clock").innerHTML=`${c.t}<span class="s">:${String(t.s).padStart(2,"0")}</span><span class="ap">${c.ap}</span>`;
 
-  const holdOf=k=>(CONFIG.holdAfterIqamaMin[k]??15)*6e4, srHold=CONFIG.holdAfterSunriseMin*6e4;
+  const holdOf=k=>(CONFIG.holdAfterIqamaMin[k]!=null?CONFIG.holdAfterIqamaMin[k]:15)*6e4, srHold=CONFIG.holdAfterSunriseMin*6e4;
   const quiet=!!jumQuiet&&now>=jumQuiet[0]&&now<jumQuiet[1];        // Jumu'ah in progress: no counters
   const live=quiet?null:items.find(i=>i.key!=="jumuah"&&i.key!=="imsak"&&i.date&&i.date<=now&&now-i.date<holdOf(i.key));   // iqama just started
   const up=items.find(i=>i.date&&i.date>now);
